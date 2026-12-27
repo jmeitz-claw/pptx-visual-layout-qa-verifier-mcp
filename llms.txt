@@ -2,6 +2,12 @@
 
 > Checks AI-generated PowerPoint (.pptx) presentations for slide layout problems and returns a JSON pass/warn/fail report. Runs on Apify as pay-per-event: $0.03 per checked deck, plus $0.00005 Actor start at the default 1024 MB memory. Platform costs included.
 
+## Office QA Suite
+
+- Spreadsheets and PDFs: https://apify.com/balmy_carving/spreadsheet-pdf-qa-verifier (MCP: https://mcp.apify.com?tools=balmy_carving/spreadsheet-pdf-qa-verifier)
+- PowerPoint (.pptx): https://apify.com/balmy_carving/pptx-visual-layout-qa-verifier (MCP: https://mcp.apify.com?tools=balmy_carving/pptx-visual-layout-qa-verifier)
+- Word (.docx): https://apify.com/balmy_carving/docx-visual-layout-qa-verifier (MCP: https://mcp.apify.com?tools=balmy_carving/docx-visual-layout-qa-verifier)
+
 ## What it checks
 
 - Text overflow, overlapping text, text or shapes off the slide, text hidden by shapes, and blank slides.
