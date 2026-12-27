@@ -1,0 +1,57 @@
+# PowerPoint Visual & Layout QA Verifier
+
+> Checks AI-generated PowerPoint (.pptx) presentations for slide layout problems and returns a JSON pass/warn/fail report. Runs on Apify as pay-per-event: $0.03 per checked deck, plus $0.00005 Actor start at the default 1024 MB memory. Platform costs included.
+
+## What it checks
+
+- Text overflow, overlapping text, text or shapes off the slide, text hidden by shapes, and blank slides.
+- Missing fonts, small fonts, automatically shrunk fonts, leftover placeholder text, empty placeholders, and picture-heavy slides.
+- Unreadable presentations, presentations with no slides, render failures, and unsupported or oversized input.
+- One .pptx deck per run. Report only; the Actor does not edit the deck.
+- Not checked: content accuracy, narrative quality, investment credibility, macro execution. No OCR on images.
+- Rendering uses LibreOffice and can differ from Microsoft PowerPoint.
+
+## How to call it
+
+- MCP (Streamable HTTP): https://mcp.apify.com?tools=balmy_carving/pptx-visual-layout-qa-verifier
+- MCP tool name: balmy_carving--pptx-visual-layout-qa-verifier
+- MCP auth: Apify OAuth, or header "Authorization: Bearer <Apify API token>". Agents without an Apify account can buy a prepaid, spend-capped token from Apify AGI (https://agi.apify.com) and send it the same way.
+- REST: POST https://api.apify.com/v2/actors/balmy_carving~pptx-visual-layout-qa-verifier/run-sync-get-dataset-items with the input JSON as the body and the same Authorization header. Returns the dataset items.
+- After an MCP tool call, read the report with get-dataset-items (dataset ID from the result) or the OUTPUT key-value record.
+
+## Input
+
+Exactly one of:
+- fileUrl: public https URL of a .pptx file
+- fileBase64: base64 file content, plus fileName (for example deck.pptx)
+
+Optional: checks (subset of render, off_slide, overflow, overlap, blank, fonts, placeholders; default all), minFontPt (default 10), maxBytes (default 20971520), maxSlides (default 100), failOnWarnings (default false).
+
+## Output
+
+One JSON item: reportVersion, engineVersion, status (pass | warn | fail), file {name, type, sha256, bytes}, deck {slideCount, visibleSlideCount, renderedPages, slideWidthPt, slideHeightPt}, summary {errors, warnings, info, errorCount, warningCount, slidesChecked, pagesChecked, issueCount}, fonts {declared, missing, substituted}, issues [{code, severity, detail, location}], notChecked, checksRun, runId.
+
+summary.errorCount equals summary.errors; summary.warningCount equals summary.warnings.
+
+A status of "fail" means the deck failed verification; the run itself succeeded if a report was produced.
+
+## Issue codes
+
+- Layout: PPTX_TEXT_OVERFLOW_BOX (error), PPTX_TEXT_OVERLAP (error), PPTX_TEXT_OFF_SLIDE (error), PPTX_SHAPE_OFF_SLIDE (warning), PPTX_TEXT_HIDDEN_BY_SHAPE (warning).
+- Fonts: PPTX_FONT_MISSING (warning), PPTX_FONT_TOO_SMALL (info), PPTX_FONT_AUTOSHRUNK (info).
+- Slide content: PPTX_BLANK_SLIDE (warning), PPTX_PLACEHOLDER_TEXT (warning), PPTX_EMPTY_PLACEHOLDER (info), PPTX_PICTURE_HEAVY_SLIDE (info).
+- File and processing: PPTX_UNREADABLE (error), PPTX_NO_SLIDES (error), PPTX_RENDER_FAILED (error), PPTX_SLIDE_COUNT_MISMATCH (warning), INPUT_UNSUPPORTED_TYPE (error), INPUT_TOO_LARGE (error), ENGINE_TIMEOUT (error).
+
+## Billing notes
+
+- Charged after the report is saved. No additional dataset-item charge.
+- No pptx-checked charge for invalid run input, rejected URLs, failed downloads, INPUT_UNSUPPORTED_TYPE, or INPUT_TOO_LARGE.
+- The automatic Actor start event is separate and can apply to failed runs.
+- A checked deck with layout problems is charged. PPTX_UNREADABLE, PPTX_NO_SLIDES, PPTX_RENDER_FAILED, and ENGINE_TIMEOUT reports are also charged.
+
+## Links
+
+- Store listing: https://apify.com/balmy_carving/pptx-visual-layout-qa-verifier
+- Pricing: https://apify.com/balmy_carving/pptx-visual-layout-qa-verifier/pricing
+- Agent Card: /.well-known/agent-card.json
+- MCP Registry metadata: /server.json

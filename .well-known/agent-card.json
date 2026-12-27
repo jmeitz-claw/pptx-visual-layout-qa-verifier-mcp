@@ -1,0 +1,398 @@
+{
+  "name": "PowerPoint Visual & Layout QA Verifier",
+  "description": "Checks AI-generated PowerPoint (.pptx) presentations before they reach a person: text overflow, overlapping text, off-slide content, blank slides, fonts, and leftover placeholders. Returns a JSON pass, warn, or fail report. This card is a discovery document. The service is reached through the Apify MCP server or the Apify REST API listed in x-access; it does not expose a native A2A protocol endpoint.",
+  "supportedInterfaces": [
+    {
+      "url": "https://mcp.apify.com?tools=balmy_carving/pptx-visual-layout-qa-verifier",
+      "protocolBinding": "MCP-STREAMABLE-HTTP",
+      "protocolVersion": "1.0"
+    },
+    {
+      "url": "https://api.apify.com/v2/actors/balmy_carving~pptx-visual-layout-qa-verifier/run-sync-get-dataset-items",
+      "protocolBinding": "APIFY-REST",
+      "protocolVersion": "1.0"
+    }
+  ],
+  "provider": {
+    "organization": "balmy_carving",
+    "url": "https://apify.com/balmy_carving"
+  },
+  "version": "0.0.2",
+  "documentationUrl": "https://apify.com/balmy_carving/pptx-visual-layout-qa-verifier",
+  "capabilities": {
+    "streaming": false,
+    "pushNotifications": false,
+    "extendedAgentCard": false
+  },
+  "securitySchemes": {
+    "apifyBearer": {
+      "httpAuthSecurityScheme": {
+        "scheme": "Bearer",
+        "description": "Apify API token, or a prepaid spend-capped token bought by an agent from Apify AGI. MCP clients can use Apify OAuth sign-in instead."
+      }
+    }
+  },
+  "securityRequirements": [
+    {
+      "schemes": {
+        "apifyBearer": {
+          "list": []
+        }
+      }
+    }
+  ],
+  "defaultInputModes": [
+    "application/json"
+  ],
+  "defaultOutputModes": [
+    "application/json"
+  ],
+  "skills": [
+    {
+      "id": "verify-pptx",
+      "name": "Verify a PowerPoint presentation",
+      "description": "Renders one .pptx deck with LibreOffice and reports text overflow, overlapping text, off-slide text and shapes, blank slides, font problems, and leftover placeholders, with slide and shape locations. Price: $0.03 per checked deck (pptx-checked) plus the $0.00005 Actor start event at 1024 MB.",
+      "tags": [
+        "pptx",
+        "powerpoint",
+        "presentation",
+        "slides",
+        "layout",
+        "qa",
+        "verification"
+      ],
+      "examples": [
+        "{\"fileUrl\": \"https://example.com/decks/quarterly-review.pptx\"}",
+        "{\"fileName\": \"deck.pptx\", \"fileBase64\": \"<base64 PPTX bytes>\", \"failOnWarnings\": true}"
+      ],
+      "inputModes": [
+        "application/json"
+      ],
+      "outputModes": [
+        "application/json"
+      ]
+    }
+  ],
+  "x-a2aCardNote": "Field names follow the A2A Agent Card JSON (camelCase). supportedInterfaces entries use non-core protocolBinding values because the callable endpoints are MCP and Apify REST, not A2A JSONRPC, GRPC, or HTTP+JSON. The current A2A well-known path is /.well-known/agent-card.json; this file is also copied there.",
+  "x-access": {
+    "apifyStore": "https://apify.com/balmy_carving/pptx-visual-layout-qa-verifier",
+    "mcp": {
+      "url": "https://mcp.apify.com?tools=balmy_carving/pptx-visual-layout-qa-verifier",
+      "transport": "streamable-http",
+      "toolName": "balmy_carving--pptx-visual-layout-qa-verifier",
+      "auth": "Apify OAuth sign-in, or Authorization: Bearer <Apify API token or Apify AGI prepaid token>"
+    },
+    "rest": {
+      "method": "POST",
+      "url": "https://api.apify.com/v2/actors/balmy_carving~pptx-visual-layout-qa-verifier/run-sync-get-dataset-items",
+      "auth": "Authorization: Bearer <Apify API token or Apify AGI prepaid token>",
+      "body": "The Actor input JSON"
+    }
+  },
+  "x-pricing": {
+    "model": "pay-per-event",
+    "currency": "USD",
+    "platformCostsIncluded": true,
+    "events": [
+      {
+        "event": "pptx-checked",
+        "priceUsd": 0.03,
+        "when": "Once per checked .pptx deck, after the report is saved."
+      },
+      {
+        "event": "apify-actor-start",
+        "priceUsd": 5e-05,
+        "when": "When the Actor starts (once for up to 1 GB of memory, then once per GB)."
+      }
+    ],
+    "notChargedPerFile": [
+      "Invalid run input (run fails before a report is written)",
+      "Rejected URL or failed download, including HTTP 404 (run fails before a report is written)",
+      "Input rejected as INPUT_UNSUPPORTED_TYPE or INPUT_TOO_LARGE"
+    ],
+    "pricingUrl": "https://apify.com/balmy_carving/pptx-visual-layout-qa-verifier/pricing"
+  },
+  "x-inputSchema": {
+    "type": "object",
+    "description": "Provide exactly one of fileUrl or fileBase64.",
+    "properties": {
+      "fileUrl": {
+        "type": "string",
+        "description": "Public HTTPS URL of one .pptx file. Provide exactly one of fileUrl or fileBase64."
+      },
+      "fileBase64": {
+        "type": "string",
+        "description": "Base64-encoded .pptx content. Use instead of fileUrl. Requires fileName."
+      },
+      "fileName": {
+        "type": "string",
+        "description": "Required with fileBase64, e.g. deck.pptx. Optional with fileUrl."
+      },
+      "checks": {
+        "type": "array",
+        "description": "Subset of checks to run. Default: all.",
+        "items": {
+          "type": "string",
+          "enum": [
+            "render",
+            "off_slide",
+            "overflow",
+            "overlap",
+            "blank",
+            "fonts",
+            "placeholders"
+          ]
+        }
+      },
+      "minFontPt": {
+        "type": "integer",
+        "description": "Rendered text smaller than this size emits PPTX_FONT_TOO_SMALL.",
+        "default": 10
+      },
+      "maxBytes": {
+        "type": "integer",
+        "description": "Reject larger files with INPUT_TOO_LARGE.",
+        "default": 20971520
+      },
+      "maxSlides": {
+        "type": "integer",
+        "description": "Reject decks with more slides than this limit.",
+        "default": 100
+      },
+      "failOnWarnings": {
+        "type": "boolean",
+        "description": "If true, any warning makes the verdict fail.",
+        "default": false
+      }
+    },
+    "required": [],
+    "oneOf": [
+      {
+        "required": [
+          "fileUrl"
+        ],
+        "not": {
+          "required": [
+            "fileBase64"
+          ]
+        }
+      },
+      {
+        "required": [
+          "fileBase64",
+          "fileName"
+        ],
+        "not": {
+          "required": [
+            "fileUrl"
+          ]
+        }
+      }
+    ]
+  },
+  "x-outputSchema": {
+    "type": "object",
+    "description": "One dataset item per checked file. The same JSON is stored as the OUTPUT key-value record.",
+    "properties": {
+      "reportVersion": {
+        "type": "string"
+      },
+      "engineVersion": {
+        "type": "string"
+      },
+      "status": {
+        "type": "string",
+        "enum": [
+          "pass",
+          "warn",
+          "fail"
+        ]
+      },
+      "file": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "type": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "pptx",
+              null
+            ]
+          },
+          "sha256": {
+            "type": "string"
+          },
+          "bytes": {
+            "type": "integer"
+          }
+        }
+      },
+      "deck": {
+        "type": "object",
+        "properties": {
+          "slideCount": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "visibleSlideCount": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "renderedPages": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "slideWidthPt": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "slideHeightPt": {
+            "type": [
+              "number",
+              "null"
+            ]
+          }
+        }
+      },
+      "summary": {
+        "type": "object",
+        "properties": {
+          "errors": {
+            "type": "integer"
+          },
+          "warnings": {
+            "type": "integer"
+          },
+          "info": {
+            "type": "integer"
+          },
+          "errorCount": {
+            "type": "integer",
+            "description": "Number of error issues; equals summary.errors."
+          },
+          "warningCount": {
+            "type": "integer",
+            "description": "Number of warning issues; equals summary.warnings."
+          },
+          "slidesChecked": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "pagesChecked": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "issueCount": {
+            "type": "integer"
+          }
+        }
+      },
+      "fonts": {
+        "type": "object",
+        "properties": {
+          "declared": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "missing": {
+            "type": "array"
+          },
+          "substituted": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "declared": {
+                  "type": "string"
+                },
+                "resolved": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      },
+      "issues": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "code": {
+              "type": "string",
+              "enum": [
+                "PPTX_TEXT_OVERFLOW_BOX",
+                "PPTX_TEXT_OVERLAP",
+                "PPTX_TEXT_OFF_SLIDE",
+                "PPTX_SHAPE_OFF_SLIDE",
+                "PPTX_TEXT_HIDDEN_BY_SHAPE",
+                "PPTX_FONT_MISSING",
+                "PPTX_FONT_TOO_SMALL",
+                "PPTX_FONT_AUTOSHRUNK",
+                "PPTX_BLANK_SLIDE",
+                "PPTX_PLACEHOLDER_TEXT",
+                "PPTX_EMPTY_PLACEHOLDER",
+                "PPTX_PICTURE_HEAVY_SLIDE",
+                "PPTX_UNREADABLE",
+                "PPTX_NO_SLIDES",
+                "PPTX_RENDER_FAILED",
+                "PPTX_SLIDE_COUNT_MISMATCH",
+                "INPUT_UNSUPPORTED_TYPE",
+                "INPUT_TOO_LARGE",
+                "ENGINE_TIMEOUT"
+              ]
+            },
+            "severity": {
+              "type": "string",
+              "enum": [
+                "error",
+                "warning",
+                "info"
+              ]
+            },
+            "detail": {
+              "type": "string"
+            },
+            "location": {
+              "type": "object"
+            }
+          }
+        }
+      },
+      "notChecked": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "checksRun": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "runId": {
+        "type": "string"
+      }
+    }
+  }
+}
